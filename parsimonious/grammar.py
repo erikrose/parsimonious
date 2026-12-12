@@ -247,7 +247,9 @@ rule_syntax = (r'''
     # A subsequent equal sign is the only thing that distinguishes a label
     # (which begins a new rule) from a reference (which is just a pointer to a
     # rule defined somewhere else):
-    label = ~"[a-zA-Z_][a-zA-Z_0-9]*(?![\"'])" _
+    # Prevent backtracking into a string prefix: rb"..." is one literal,
+    # not a reference to r followed by b"...".
+    label = ~"[a-zA-Z_][a-zA-Z_0-9]*(?![a-zA-Z_0-9\"'])" _
 
     # _ = ~r"\s*(?:#[^\r\n]*)?\s*"
     _ = meaninglessness*

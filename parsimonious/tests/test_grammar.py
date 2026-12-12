@@ -648,6 +648,28 @@ def test_precedence_of_string_modifiers():
     assert g2.parse("\\b")
 
 
+@pytest.mark.parametrize("prefix", ["rb", "rB", "Rb", "RB"])
+@pytest.mark.parametrize("quote", ['"', "'"])
+@pytest.mark.parametrize("define_reference", [False, True])
+def test_precedence_of_raw_bytes_modifiers(prefix, quote, define_reference):
+    rules = rf'escaped = {prefix}{quote}\x41{quote}'
+    if define_reference:
+        rules += '\nr = b"prefix"\nR = b"prefix"'
+    grammar = Grammar(rules)
+
+    assert grammar.parse(br"\x41").text == br"\x41"
+    with pytest.raises(ParseError):
+        grammar.parse(b"prefixA")
+
+
+def test_reference_before_raw_bytes_literal():
+    grammar = Grammar(r'''
+        start = rb rb"\x41"
+        rb = b"prefix"
+    ''')
+    assert grammar.parse(br"prefix\x41").text == br"prefix\x41"
+
+
 def test_binary_grammar():
     g = Grammar(r"""
         file = header body terminator
