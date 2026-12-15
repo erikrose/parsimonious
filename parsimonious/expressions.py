@@ -424,6 +424,13 @@ class Quantifier(Compound):
     __slots__ = ['min', 'max']
 
     def __init__(self, member, *, min=0, max=float('inf'), name='', **kwargs):
+        if min < 0:
+            raise ValueError(
+                'Quantifier min must be non-negative, got %r.' % (min,))
+        if max < min:
+            raise ValueError(
+                'Quantifier max (%r) must not be less than min (%r).'
+                % (max, min))
         super().__init__(member, name=name, **kwargs)
         self.min = min
         self.max = max

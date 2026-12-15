@@ -72,6 +72,13 @@ class LengthTests(TestCase):
         self.assertRaises(ParseError, Quantifier(Literal('b'), min=3, max=5).match, 'bb')  # with custom min and max; failure
         self.len_eq(OneOrMore(Regex('^')).match('bb'), 0)  # attempt infinite loop
 
+    def test_quantifier_rejects_impossible_bounds(self):
+        # A min greater than max can never match; reject it at construction
+        # instead of silently building an unmatchable expression.
+        self.assertRaises(ValueError, Quantifier, Literal('b'), min=2, max=1)
+        self.assertRaises(ValueError, Quantifier, Literal('b'), min=-1)
+        self.assertRaises(ValueError, OneOrMore, Literal('b'), min=-1)
+
 
 class TreeTests(TestCase):
     """Tests for building the right trees

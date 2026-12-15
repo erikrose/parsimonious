@@ -343,6 +343,10 @@ class RuleVisitor(NodeVisitor):
             else:
                 min_match = int(quantifier[0]) if quantifier[0] else 0
                 max_match = int(quantifier[1]) if quantifier[1] else float('inf')
+            if max_match < min_match:
+                raise BadGrammar(
+                    'Quantifier {%s,%s} has a max less than its min.'
+                    % (min_match, max_match))
             return Quantifier(atom, min=min_match, max=max_match)
 
     def visit_lookahead_term(self, node, lookahead_term):
