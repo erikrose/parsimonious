@@ -660,6 +660,12 @@ def test_binary_grammar():
     assert g.parse(b"\xff22~" + (b"a" * 22) + b"\xff") is not None
 
 
+def test_quantifier_min_greater_than_max_is_bad_grammar():
+    with pytest.raises(VisitationError) as e:
+        Grammar('a = "x"{2,1}')
+    assert e.value.original_class is BadGrammar
+
+
 def test_inconsistent_string_types_in_grammar():
     with pytest.raises(VisitationError) as e:
         Grammar(r"""
