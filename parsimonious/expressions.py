@@ -310,8 +310,11 @@ class Regex(Expression):
 
     def _regex_flags_from_bits(self, bits):
         """Return the textual equivalent of numerically encoded regex flags."""
-        flags = 'ilmsuxa'
-        return ''.join(flags[i - 1] if (1 << i) & bits else '' for i in range(1, len(flags) + 1))
+        # Use the flag constants rather than assuming consecutive bit
+        # positions: re.ASCII is 256, not the 128 that follows re.VERBOSE.
+        flags = [(re.I, 'i'), (re.L, 'l'), (re.M, 'm'), (re.S, 's'),
+                 (re.U, 'u'), (re.X, 'x'), (re.A, 'a')]
+        return ''.join(letter for flag, letter in flags if flag & bits)
 
     def _as_rhs(self):
         return '~{!r}{}'.format(self.re.pattern,

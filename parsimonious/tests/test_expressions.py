@@ -263,6 +263,14 @@ class RepresentationTests(TestCase):
         """
         str(rule_grammar)
 
+    def test_ascii_regex_flag_is_preserved(self):
+        # The ascii flag must survive conversion back to a rule, or a
+        # grammar rebuilt from str(grammar) matches different text.
+        grammar = Grammar(r'word = ~r"\w+"a')
+        self.assertTrue(str(grammar).endswith('a'), str(grammar))
+        round_tripped = Grammar(str(grammar))
+        self.assertRaises(IncompleteParseError, round_tripped.parse, 'café')
+
     def test_unicode_keep_parens(self):
         """Make sure converting an expression to unicode doesn't strip
         parenthesis.
